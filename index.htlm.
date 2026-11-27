@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1a1410" />
+  <title>Cica — Votre commerce, simplement en parlant</title>
+  <style>
+    :root {
+      --bg-espresso: #1a1410;
+      --bg-card: #241c16;
+      --bg-elevated: #2e241c;
+      --gold-soft: #d6b372;
+      --gold-dim: rgba(214, 179, 114, 0.18);
+      --ivory: #f7f1e5;
+      --beige: #c9bca8;
+      --muted: #988b7a;
+      --border: rgba(214, 179, 114, 0.22);
+      --ok: #58b37c;
+      --warn: #e09b3d;
+      --err: #d95b5b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-espresso);
+      color: var(--ivory);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 78px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+      background: var(--gold-dim); border: 1px solid var(--border);
+      display: grid; place-items: center; color: var(--gold-soft); font-weight: 700;
+    }
+    .brand-title { font-size: 16.5px; font-weight: 700; color: var(--ivory); }
+    .brand-sub {
+      font-size: 11px; color: var(--beige);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    select, button, input { font-family: inherit; }
+
+    .lang-select {
+      background: var(--bg-elevated);
+      color: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    .diag-btn {
+      background: var(--gold-dim);
+      color: var(--gold-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    main { flex: 1; padding: 14px; max-width: 640px; width: 100%; margin: 0 auto; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .ptt-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 14px 6px 10px;
+      gap: 12px;
+    }
+
+    .state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--gold-soft);
+    }
+
+    .ptt-btn {
+      width: 122px;
+      height: 122px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-soft);
+      background: radial-gradient(circle at 35% 30%, #3a2c20, #1f1712);
+      color: var(--ivory);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .ptt-btn.recording {
+      transform: scale(1.05);
+      background: radial-gradient(circle at 35% 30%, #5e2424, #2b1111);
+      border-color: var(--err);
+    }
+
+    .write-toggle-btn {
+      background: var(--bg-elevated);
+      color: var(--gold-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .write-box {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+    .write-box.visible { display: flex; }
+
+    .write-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .write-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+    .write-row input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-elevated);
+      color: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .transcript-box {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      font-size: 13px;
+      display: none;
+    }
+    .transcript-box.visible { display: block; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-title { font-size: 14px; font-weight: 700; color: var(--gold-soft); }
+    .muted { color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .field label { font-size: 12px; color: var(--beige); }
+    .field input, .field select {
+      background: var(--bg-elevated);
+      color: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--gold-soft);
+      color: #1a1410;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .metric-val { font-size: 16.5px; font-weight: 700; color: var(--ivory); margin-top: 4px; }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 13.5px;
+    }
+    .tx-item:last-child { border-bottom: none; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 40;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; align-items: flex-start; justify-content: center; }
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      max-width: 560px;
+      width: 100%;
+      margin-top: 20px;
+    }
+    .diag-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .status-pill { font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .status-ok { color: var(--ok); }
+    .status-warn { color: var(--warn); }
+    .status-err { color: var(--err); }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 11px 4px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--gold-soft); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-left">
+      <div class="brand-icon">C</div>
+      <div>
+        <div class="brand-title">Cica</div>
+        <div class="brand-sub">Votre commerce, simplement en parlant.</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <select id="langSelect" class="lang-select" aria-label="Langue">
+        <option value="fr">Français</option>
+        <option value="fon">Fon</option>
+        <option value="yo">Yoruba</option>
+        <option value="ee">Éwé</option>
+      </select>
+      <button id="openDiagBtn" class="diag-btn" type="button">Diagnostic</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ONGLET 1 : PARLER / ÉCRIRE -->
+    <section id="tab-talk" class="tab-panel active">
+      <div class="ptt-zone">
+        <div class="state-badge" id="audioStateBadge">État : Prêt (0 FCFA)</div>
+        <button id="pttBtn" class="ptt-btn" type="button">Appuyer pour parler</button>
+        <button id="toggleWriteBtn" class="write-toggle-btn" type="button">Masquer / afficher « ou écrire »</button>
+
+        <!-- ZONE "OU ÉCRIRE" OUVERTE ET PRÊTE EN CONFÉRENCE -->
+        <form id="writeCommandForm" class="write-box visible">
+          <div class="write-header">
+            <span style="font-size:12.5px; font-weight:700; color:var(--gold-soft);">ou écrire</span>
+            <label style="font-size:11.5px; color:var(--beige); display:flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
+              <input id="silentReplyCheck" type="checkbox" checked />
+              Silencieux
+            </label>
+          </div>
+          <div class="write-row">
+            <input id="writeCommandInput" type="text" placeholder="Ex. 30 sacs de riz à 10000f à Mme Anna" required />
+            <button class="btn-primary" type="submit">Envoyer</button>
+          </div>
+          <span class="muted" style="font-size:11.5px;">
+            Exemples : « Vendu 30 sacs de riz à 10.000f à Mme Anna », « Dépense 2000 transport » ou « Bilan ».
+          </span>
+        </form>
+
+        <div id="transcriptBox" class="transcript-box">
+          <div style="color:var(--gold-soft); font-weight:700; margin-bottom:4px;">Votre message :</div>
+          <div id="heardText" style="margin-bottom:8px; color:var(--ivory);"></div>
+          <div style="color:var(--gold-soft); font-weight:700; margin-bottom:4px;">Réponse de Cica :</div>
+          <div id="cicaReplyText" style="color:var(--beige);"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-flex">
+          <div class="card-title" style="margin:0;">Saisie rapide par formulaire</div>
+          <button id="toggleFormBtn" class="btn-secondary" type="button">Afficher / réduire</button>
+        </div>
+        <form id="quickTxForm" style="display:none; margin-top:8px;">
+          <div class="field">
+            <label for="txKind">Type d'opération</label>
+            <select id="txKind">
+              <option value="sale">Vente (+)</option>
+              <option value="expense">Dépense (-)</option>
+              <option value="receivable">Créance client (on me doit)</option>
+              <option value="debt">Dette fournisseur (je dois)</option>
+              <option value="repayment">Remboursement</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="txAmount">Montant (FCFA)</label>
+            <input id="txAmount" type="number" min="0" step="1" placeholder="Ex. 15000" required />
+          </div>
+          <div class="field">
+            <label for="txDesc">Description</label>
+            <input id="txDesc" type="text" placeholder="Ex. Sac de riz / Transport" required />
+          </div>
+          <div class="field">
+            <label for="txCounterparty">Client ou fournisseur (optionnel)</label>
+            <input id="txCounterparty" type="text" placeholder="Ex. Mme Koffi" />
+          </div>
+          <button class="btn-primary" type="submit">Enregistrer l'opération</button>
+        </form>
+        <p class="muted" id="txFeedback" style="margin-top:6px;"></p>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : HISTORIQUE -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-header-flex">
+          <div class="card-title" style="margin:0;">Historique des opérations</div>
+          <button id="refreshHistoryBtn" class="btn-secondary" type="button">Actualiser</button>
+        </div>
+        <div id="historyList"><p class="muted">Aucune opération enregistrée pour le moment.</p></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : BILANS -->
+    <section id="tab-summary" class="tab-panel">
+      <div class="summary-grid">
+        <div class="card">
+          <div class="muted">Total ventes</div>
+          <div class="metric-val" id="sumSales">0 FCFA</div>
+        </div>
+        <div class="card">
+          <div class="muted">Total dépenses</div>
+          <div class="metric-val" id="sumExpenses">0 FCFA</div>
+        </div>
+        <div class="card">
+          <div class="muted">Créances clients</div>
+          <div class="metric-val" id="sumReceivables">0 FCFA</div>
+        </div>
+        <div class="card">
+          <div class="muted">Dettes à payer</div>
+          <div class="metric-val" id="sumDebts">0 FCFA</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:4px;">Solde net (Ventes - Dépenses)</div>
+        <div class="metric-val" id="sumNet">0 FCFA</div>
+      </div>
+    </section>
+
+    <!-- ONGLET 4 : RÉGLAGES -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">Profil du commerce</div>
+        <div class="field">
+          <label for="businessNameInput">Nom du commerce</label>
+          <input id="businessNameInput" type="text" placeholder="Ex. Boutique Fidjrossè" />
+        </div>
+        <div class="field">
+          <label for="currencyInput">Devise</label>
+          <input id="currencyInput" type="text" value="FCFA" />
+        </div>
+        <button id="saveProfileBtn" class="btn-secondary" type="button">Enregistrer le profil</button>
+        <p class="muted" id="profileFeedback" style="margin-top:8px;"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODALE DIAGNOSTIC -->
+  <div id="diagModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div class="card-title" style="margin:0;">Diagnostic des services connectés</div>
+        <button id="closeDiagBtn" class="btn-secondary" type="button">Fermer</button>
+      </div>
+      <p class="muted" style="margin-bottom:12px;">
+        État réel de chaque couche (Mode gratuit 0 FCFA actif).
+      </p>
+      <div id="diagRows"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-talk" type="button">Parler</button>
+    <button class="nav-btn" data-tab="tab-history" type="button">Historique</button>
+    <button class="nav-btn" data-tab="tab-summary" type="button">Bilans</button>
+    <button class="nav-btn" data-tab="tab-settings" type="button">Réglages</button>
+  </nav>
+
+  <script>
+    const CICA_CONFIG = {
+      supabaseUrl: "https://emxzfmyfsvmbrgcauluy.supabase.co",
+      supabaseAnonKey: "sb_publishable_gAkiH3kJkqckxul0oAxzWA_00OHWnMm"
+    };
+
+    const LOCAL_CACHE_KEY = "cica_transactions_cache_v1";
+    const PROFILE_CACHE_KEY = "cica_profile_cache_v1";
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const state = {
+      audioState: "Prêt",
+      isRecording: false,
+      recognition: null,
+      transactions: [],
+      profile: { business_name: "Mon commerce", currency: "FCFA", preferred_language: "fr" },
+      dbStatus: { ok: false, detail: "Vérification en cours..." },
+      sttSupported: Boolean(SpeechRecognitionAPI),
+      ttsSupported: Boolean(window.speechSynthesis)
+    };
+
+    function loadLocalCache() {
+      try {
+        const rawTx = localStorage.getItem(LOCAL_CACHE_KEY);
+        if (rawTx) {
+          const parsedTx = JSON.parse(rawTx);
+          if (Array.isArray(parsedTx)) state.transactions = parsedTx;
+        }
+        const rawProf = localStorage.getItem(PROFILE_CACHE_KEY);
+        if (rawProf) {
+          const parsedProf = JSON.parse(rawProf);
+          if (parsedProf && typeof parsedProf === "object") {
+            state.profile = { ...state.profile, ...parsedProf };
+            document.getElementById("businessNameInput").value = state.profile.business_name || "";
+            document.getElementById("currencyInput").value = state.profile.currency || "FCFA";
+            document.getElementById("langSelect").value = state.profile.preferred_language || "fr";
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(state.transactions.slice(0, 200)));
+        localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(state.profile));
+      } catch (_) {}
+    }
+
+    function formatAmount(val, currency = "FCFA") {
+      const n = Number(val || 0);
+      return `${n.toLocaleString("fr-FR")} ${currency}`;
+    }
+
+    function setAudioState(label) {
+      state.audioState = label;
+      document.getElementById("audioStateBadge").textContent = `État : ${label}`;
+    }
+
+    function speakText(text) {
+      if (!state.ttsSupported || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "fr-FR";
+        utter.rate = 0.98;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    function parseNumberToken(rawToken) {
+      if (!rawToken) return null;
+      let cleaned = rawToken.trim().toLowerCase().replace(/\s+/g, "");
+      let multiplier = 1;
+      if (cleaned.endsWith("k") || cleaned.endsWith("mille")) {
+        multiplier = 1000;
+        cleaned = cleaned.replace(/(mille|k)$/i, "");
+      }
+      if (/^\d{1,3}(?:[.,]\d{3})+$/.test(cleaned)) {
+        cleaned = cleaned.replace(/[.,]/g, "");
+      } else {
+        cleaned = cleaned.replace(",", ".");
+      }
+      const num = parseFloat(cleaned);
+      if (isNaN(num)) return null;
+      return Math.round(num * multiplier);
+    }
+
+    function parseCommand(rawText) {
+      const text = rawText.trim();
+      const lower = text.toLowerCase();
+
+      if (
+        /\b(bilan|résumé|resume|solde|caisse)\b/i.test(lower) ||
+        lower.includes("combien j'ai")
+      ) {
+        return { action: "summary" };
+      }
+
+      let kind = "sale";
+      let kindLabel = "Vente";
+      if (/\b(dépense|depense|acheté|achete|achat|payé|paye|transport|facture)\b/i.test(lower)) {
+        kind = "expense";
+        kindLabel = "Dépense";
+      } else if (/\b(créance|creance|crédit|credit|me doit|doit payer)\b/i.test(lower)) {
+        kind = "receivable";
+        kindLabel = "Créance client";
+      } else if (/\b(dette|je dois|fournisseur)\b/i.test(lower)) {
+        kind = "debt";
+        kindLabel = "Dette fournisseur";
+      } else if (/\b(remboursement|remboursé|rembourse)\b/i.test(lower)) {
+        kind = "repayment";
+        kindLabel = "Remboursement";
+      }
+
+      let counterparty_name = null;
+      const partyMatch = text.match(
+        /(?:client|fournisseur|chez|pour|à|a)\s+(?:(?:madame|mme|monsieur|m\.?|mr)\s+)?([A-ZÀ-ÿa-z]{2,}(?:\s+[A-ZÀ-ÿa-z]{2,})?)/i
+      );
+      if (partyMatch) {
+        const fullMatch = partyMatch[0];
+        const namePart = partyMatch[1].trim();
+        const bannedNames = [
+          "francs", "fcfa", "cfa", "un", "une", "le",
